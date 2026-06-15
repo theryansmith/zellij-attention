@@ -124,6 +124,25 @@ fn test_check_and_clear_focus_skips_without_icon() {
 }
 
 #[test]
+fn test_determine_focused_pane_identifies_focused_terminal() {
+    let mut state = State::default();
+    state.tabs = vec![make_tab(0, "Tab 1", true)];
+    state.panes = make_manifest(vec![(
+        0,
+        vec![
+            make_pane(1, true, true),   // focused plugin pane — must be ignored
+            make_pane(7, false, true),  // focused terminal pane
+            make_pane(8, false, false), // unfocused terminal pane
+        ],
+    )]);
+
+    // The notification path uses this to decide whether a freshly-notified pane
+    // is the one the user is already looking at. It must return the focused
+    // terminal pane (7), never the plugin pane (1).
+    assert_eq!(state.determine_focused_pane(), Some(7));
+}
+
+#[test]
 fn test_tab_reorder_skips_mismatched_tab_name() {
     let mut state = State::default();
 

@@ -371,6 +371,19 @@ impl ZellijPlugin for State {
         // regardless of what happens during state mutation or tab renaming.
         unblock_cli_pipe_input(&pipe_message.name);
 
+        // If the pane is already focused, the user is looking right at it —
+        // there's nothing to notify, so don't set a notification or add an icon.
+        // (check_and_clear_focus only runs on Tab/PaneUpdate, which don't fire
+        // here since focus didn't change, so we must handle this case directly.)
+        if self.determine_focused_pane() == Some(pane_id) {
+            #[cfg(debug_assertions)]
+            eprintln!(
+                "zellij-attention: Pane {} is focused — skipping notification",
+                pane_id
+            );
+            return false;
+        }
+
         let mut notifications = HashSet::new();
         notifications.insert(notification_type);
         self.notification_state.insert(pane_id, notifications);
